@@ -74,6 +74,10 @@ module Auth0
               jwks = JSON.parse(JSON[algorithm.jwks(force: true)], symbolize_names: true)
             end
 
+            # Only RSA keys can verify an RS256 signature. A key of another type that the jwt gem does not
+            # support makes it reject the whole JWK set, so these keys are left out.
+            jwks[:keys] = jwks[:keys].select { |key| key[:kty] == 'RSA' }
+
             options[:jwks] = jwks
           when Auth0::Algorithm::HS256
             secret = algorithm.secret
