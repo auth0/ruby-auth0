@@ -61,7 +61,7 @@ class IdTokenValidatorTest < Minitest::Test
   end
 
   def test_ignores_jwks_entries_that_are_not_keys
-    stub_jwks([@rsa_jwk, "not a key"])
+    stub_jwks(["not a key", nil, @rsa_jwk])
 
     assert_valid(id_token("signing-key"))
   end

@@ -68,15 +68,17 @@ module Auth0
           case algorithm
           when Auth0::Algorithm::RS256
             kid = header['kid']
-            jwks = JSON.parse(JSON[algorithm.jwks], symbolize_names: true)
-
-            if !jwks[:keys].find { |key| key[:kid] == kid } && !algorithm.fetched_jwks?
-              jwks = JSON.parse(JSON[algorithm.jwks(force: true)], symbolize_names: true)
-            end
-
             # Only RSA keys can verify an RS256 signature. A key of another type that the jwt gem does not
             # support makes it reject the whole JWK set, so these keys are left out.
-            jwks[:keys] = jwks[:keys].select { |key| key.is_a?(Hash) && key[:kty] == 'RSA' }
+            rsa_keys_only = lambda do |key_set|
+              key_set.merge(keys: key_set[:keys].select { |key| key.is_a?(Hash) && key[:kty] == 'RSA' })
+            end
+
+            jwks = rsa_keys_only.call(JSON.parse(JSON[algorithm.jwks], symbolize_names: true))
+
+            if !jwks[:keys].find { |key| key[:kid] == kid } && !algorithm.fetched_jwks?
+              jwks = rsa_keys_only.call(JSON.parse(JSON[algorithm.jwks(force: true)], symbolize_names: true))
+            end
 
             options[:jwks] = jwks
           when Auth0::Algorithm::HS256
