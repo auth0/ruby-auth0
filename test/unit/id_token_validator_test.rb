@@ -1,0 +1,123 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+# Auth0::Algorithm is not loaded by require "auth0" (https://github.com/auth0/ruby-auth0/issues/844)
+require_relative "../../lib/auth0/algorithm"
+require "minitest/autorun"
+require "webmock"
+require "json"
+require "jwt"
+require "openssl"
+
+class IdTokenValidatorTest < Minitest::Test
+  include WebMock::API
+
+  JWKS_URL = "https://samples.auth0.com/.well-known/jwks.json"
+  ISSUER = "https://samples.auth0.com/"
+  AUDIENCE = "test-client-id"
+
+  def setup
+    WebMock.enable!
+    WebMock.disable_net_connect!
+    Auth0::Algorithm::RS256.remove_jwks
+
+    @rsa_private = OpenSSL::PKey::RSA.generate(2048)
+    @rsa_jwk = JWT::JWK.new(@rsa_private, kid: "signing-key").export.merge(use: "sig", alg: "RS256")
+  end
+
+  def teardown
+    Auth0::Algorithm::RS256.remove_jwks
+    WebMock.reset!
+    WebMock.allow_net_connect!
+    WebMock.disable!
+  end
+
+  def test_validates_a_token_when_the_jwks_has_a_key_that_is_not_an_rsa_key
+    stub_jwks([unknown_type_jwk, okp_jwk, ec_jwk, @rsa_jwk])
+
+    assert_valid(id_token("signing-key"))
+  end
+
+  def test_validates_a_token_when_the_key_that_is_not_an_rsa_key_is_listed_last
+    stub_jwks([@rsa_jwk, unknown_type_jwk])
+
+    assert_valid(id_token("signing-key"))
+  end
+
+  def test_fails_for_a_token_that_names_a_key_that_is_not_an_rsa_key
+    stub_jwks([unknown_type_jwk, @rsa_jwk])
+
+    error = assert_raises(Auth0::InvalidIdToken) { validator.validate(id_token("unknown-key")) }
+
+    assert_equal 'Could not find a public key for Key ID (kid) "unknown-key"', error.message
+  end
+
+  def test_fails_when_none_of_the_keys_is_an_rsa_key
+    stub_jwks([unknown_type_jwk])
+
+    error = assert_raises(Auth0::InvalidIdToken) { validator.validate(id_token("signing-key")) }
+
+    assert_equal 'Could not find a public key for Key ID (kid) "signing-key"', error.message
+  end
+
+  def test_ignores_jwks_entries_that_are_not_keys
+    stub_jwks(["not a key", nil, @rsa_jwk])
+
+    assert_valid(id_token("signing-key"))
+  end
+
+  def test_does_not_remove_keys_from_the_cached_jwks
+    stub_jwks([unknown_type_jwk, @rsa_jwk])
+    algorithm = Auth0::Algorithm::RS256.jwks_url(JWKS_URL)
+
+    validator(algorithm).validate(id_token("signing-key"))
+
+    assert_equal 2, algorithm.jwks["keys"].length
+  end
+
+  def test_validates_a_token_when_the_jwks_only_has_rsa_keys
+    stub_jwks([@rsa_jwk])
+
+    assert_valid(id_token("signing-key"))
+  end
+
+  private
+
+  # validate raises an Auth0::InvalidIdToken when the token is not valid
+  def assert_valid(token)
+    validator.validate(token)
+    pass
+  end
+
+  def validator(algorithm = Auth0::Algorithm::RS256.jwks_url(JWKS_URL))
+    Auth0::Mixins::Validation::IdTokenValidator.new(
+      algorithm: algorithm, leeway: 60, issuer: ISSUER, audience: AUDIENCE
+    )
+  end
+
+  def id_token(kid)
+    now = Time.now.to_i
+    claims = { "iss" => ISSUER, "sub" => "auth0|123", "aud" => AUDIENCE, "iat" => now, "exp" => now + 600 }
+    JWT.encode(claims, @rsa_private, "RS256", { kid: kid })
+  end
+
+  def stub_jwks(keys)
+    WebMock.stub_request(:get, JWKS_URL)
+           .to_return(status: 200, body: { keys: keys }.to_json, headers: { "Content-Type" => "application/json" })
+  end
+
+  # A key of a type the jwt gem does not support
+  def unknown_type_jwk
+    { kty: "XYZ", kid: "unknown-key", use: "sig" }
+  end
+
+  # A key of a type the jwt gem does not support without an additional library
+  def okp_jwk
+    { kty: "OKP", crv: "Ed25519", kid: "okp-key", use: "sig", x: "WZYcdrb3424yJFwZVOKVftrg1SxmH1vcy-wvvyRNk9M" }
+  end
+
+  def ec_jwk
+    { kty: "EC", crv: "P-256", kid: "ec-key", use: "sig",
+      x: "UqYdTwmKlGfilKSH44lnBjr1C2LVK94fj6WLcFk-mD0", y: "0o2Lbv6OdAVYZuK6gVrlSy16aKp9VwVOXGvaQHirayo" }
+  end
+end
