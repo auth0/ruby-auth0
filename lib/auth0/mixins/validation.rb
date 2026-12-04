@@ -76,7 +76,7 @@ module Auth0
 
             # Only RSA keys can verify an RS256 signature. A key of another type that the jwt gem does not
             # support makes it reject the whole JWK set, so these keys are left out.
-            jwks[:keys] = jwks[:keys].select { |key| key[:kty] == 'RSA' }
+            jwks[:keys] = jwks[:keys].select { |key| key.is_a?(Hash) && key[:kty] == 'RSA' }
 
             options[:jwks] = jwks
           when Auth0::Algorithm::HS256

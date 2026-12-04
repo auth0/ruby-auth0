@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+# Auth0::Algorithm is not loaded by require "auth0" (https://github.com/auth0/ruby-auth0/issues/844)
 require_relative "../../lib/auth0/algorithm"
 require "minitest/autorun"
 require "webmock"
@@ -32,7 +33,7 @@ class IdTokenValidatorTest < Minitest::Test
   end
 
   def test_validates_a_token_when_the_jwks_has_a_key_that_is_not_an_rsa_key
-    stub_jwks([unknown_type_jwk, ec_jwk, @rsa_jwk])
+    stub_jwks([unknown_type_jwk, okp_jwk, ec_jwk, @rsa_jwk])
 
     assert_valid(id_token("signing-key"))
   end
@@ -59,6 +60,21 @@ class IdTokenValidatorTest < Minitest::Test
     assert_equal 'Could not find a public key for Key ID (kid) "signing-key"', error.message
   end
 
+  def test_ignores_jwks_entries_that_are_not_keys
+    stub_jwks([@rsa_jwk, "not a key"])
+
+    assert_valid(id_token("signing-key"))
+  end
+
+  def test_does_not_remove_keys_from_the_cached_jwks
+    stub_jwks([unknown_type_jwk, @rsa_jwk])
+    algorithm = Auth0::Algorithm::RS256.jwks_url(JWKS_URL)
+
+    validator(algorithm).validate(id_token("signing-key"))
+
+    assert_equal 2, algorithm.jwks["keys"].length
+  end
+
   def test_validates_a_token_when_the_jwks_only_has_rsa_keys
     stub_jwks([@rsa_jwk])
 
@@ -73,8 +89,7 @@ class IdTokenValidatorTest < Minitest::Test
     pass
   end
 
-  def validator
-    algorithm = Auth0::Algorithm::RS256.jwks_url(JWKS_URL)
+  def validator(algorithm = Auth0::Algorithm::RS256.jwks_url(JWKS_URL))
     Auth0::Mixins::Validation::IdTokenValidator.new(
       algorithm: algorithm, leeway: 60, issuer: ISSUER, audience: AUDIENCE
     )
@@ -94,6 +109,11 @@ class IdTokenValidatorTest < Minitest::Test
   # A key of a type the jwt gem does not support
   def unknown_type_jwk
     { kty: "XYZ", kid: "unknown-key", use: "sig" }
+  end
+
+  # A key of a type the jwt gem does not support without an additional library
+  def okp_jwk
+    { kty: "OKP", crv: "Ed25519", kid: "okp-key", use: "sig", x: "WZYcdrb3424yJFwZVOKVftrg1SxmH1vcy-wvvyRNk9M" }
   end
 
   def ec_jwk
