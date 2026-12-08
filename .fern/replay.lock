@@ -30,19 +30,25 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-ruby-sdk: 1.24.1
-current_generation: 487253cd95fb1305c370bf0973df6d53933310b6
+  - commit_sha: a60bae100470d48f86a67448778f769ec65391aa
+    tree_hash: 6fce1472f745514852ba609d62305c9940a91ffb
+    timestamp: 2026-12-08T15:25:12.634Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-ruby-sdk: 1.24.1
+current_generation: a60bae100470d48f86a67448778f769ec65391aa
 patches:
   - id: patch-5a1782fc
-    content_hash: sha256:8aea3ea0a93faa21d0607694f46b315971db566c5f330f592ae3a221b3e45335
+    content_hash: sha256:dd8b4042891b9ed531290530046d60e674df848fa001fa97466c4d9cad469e4a
     original_commit: 5a1782fc06064e114f3c868c806d09f5bcb84e4b
     original_message: Restore Management client options and auth_client require
     original_author: Snehil Kishore <snehil.kishore@okta.com>
-    base_generation: 487253cd95fb1305c370bf0973df6d53933310b6
+    base_generation: a60bae100470d48f86a67448778f769ec65391aa
     files:
       - lib/auth0/client.rb
     patch_content: |
       diff --git a/lib/auth0/client.rb b/lib/auth0/client.rb
-      index 96eb01a7..7f110150 100644
+      index a1d3b8e4..a461ce1f 100644
       --- a/lib/auth0/client.rb
       +++ b/lib/auth0/client.rb
       @@ -4,27 +4,31 @@ module Auth0
@@ -87,7 +93,7 @@ patches:
            end
        
            # @return [Auth0::Actions::Client]
-      @@ -273,3 +277,5 @@ module Auth0
+      @@ -288,3 +292,5 @@ module Auth0
            end
          end
        end
@@ -238,9 +244,19 @@ patches:
               @logs ||= Auth0::Logs::Client.new(client: @raw_client)
             end
 
+            # @return [Auth0::MetricStreams::Client]
+            def metric_streams
+              @metric_streams ||= Auth0::MetricStreams::Client.new(client: @raw_client)
+            end
+
             # @return [Auth0::NetworkACLs::Client]
             def network_acls
               @network_acls ||= Auth0::NetworkACLs::Client.new(client: @raw_client)
+            end
+
+            # @return [Auth0::OrganizationTemplates::Client]
+            def organization_templates
+              @organization_templates ||= Auth0::OrganizationTemplates::Client.new(client: @raw_client)
             end
 
             # @return [Auth0::Organizations::Client]
@@ -333,6 +349,11 @@ patches:
               @users ||= Auth0::Users::Client.new(client: @raw_client)
             end
 
+            # @return [Auth0::WorkloadIdentityIssuers::Client]
+            def workload_identity_issuers
+              @workload_identity_issuers ||= Auth0::WorkloadIdentityIssuers::Client.new(client: @raw_client)
+            end
+
             # @return [Auth0::Anomaly::Client]
             def anomaly
               @anomaly ||= Auth0::Anomaly::Client.new(client: @raw_client)
@@ -376,3 +397,4 @@ patches:
         end
 
         require_relative "auth_client"
+    user_owned: true
