@@ -148,6 +148,12 @@ describe Auth0::Mixins::Validation::IdTokenValidator do
         expect { @instance.validate(valid_token) }.not_to raise_exception
       end
 
+      it 'is expected not to raise an error when a key has no kty' do
+        stub_jwks({ 'keys': [{ 'kid': 'no-kty', 'use': 'sig' }, RSA_PUB_KEY_JWK_1] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
       it 'is expected not to raise an error when an entry of the JWK set is not a key' do
         stub_jwks({ 'keys': ['not a key', RSA_PUB_KEY_JWK_1] })
 
