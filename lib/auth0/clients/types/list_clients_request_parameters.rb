@@ -24,6 +24,8 @@ module Auth0
 
         field :agent_id, -> { String }, optional: true, nullable: false
 
+        field :workload_identity_issuer_id, -> { String }, optional: true, nullable: false
+
         field :q, -> { String }, optional: true, nullable: false
       end
     end

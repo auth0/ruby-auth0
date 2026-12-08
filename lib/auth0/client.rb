@@ -4,31 +4,27 @@ module Auth0
   class Management
     # @param token [String]
     # @param base_url [String, nil]
-    # @param tenant_domain [String, nil] Tenant domain, such as "example.auth0.com", used to build the base URL.
-    # @param timeout [Float, nil] Request timeout in seconds.
-    # @param max_retries [Integer] Maximum number of request retries, defaults to 2.
-    # @param headers [Hash, nil] Additional headers to include in requests.
+    # @param tenant_domain [String, nil]
+    # @param max_retries [Integer]
     #
     # @return [void]
-    def initialize(token:, base_url: nil, tenant_domain: nil, timeout: nil, max_retries: 2, headers: nil)
+    def initialize(token:, base_url: nil, tenant_domain: nil, max_retries: 2)
       unless tenant_domain.nil?
+        tenant_domain_value = tenant_domain.nil? ? "{TENANT}.auth0.com" : tenant_domain
         environment_url_templates = {
-          Auth0::Environment::DEFAULT => "https://#{tenant_domain}/api/v2"
+          Auth0::Environment::DEFAULT => "https://#{tenant_domain_value}/api/v2"
         }
-        base_url = base_url.nil? ? "https://#{tenant_domain}/api/v2" : environment_url_templates.fetch(base_url, base_url)
+        base_url = base_url.nil? ? "https://#{tenant_domain_value}/api/v2" : environment_url_templates.fetch(base_url, base_url)
       end
 
-      raw_client_opts = {
+      @raw_client = Auth0::Internal::Http::RawClient.new(
         base_url: base_url || Auth0::Environment::DEFAULT,
         headers: {
           "X-Fern-Language" => "Ruby",
           Authorization: "Bearer #{token}"
-        }.merge(headers || {})
-      }
-      raw_client_opts[:timeout] = timeout if timeout
-      raw_client_opts[:max_retries] = max_retries if max_retries
-
-      @raw_client = Auth0::Internal::Http::RawClient.new(**raw_client_opts)
+        },
+        max_retries: max_retries
+      )
     end
 
     # @return [Auth0::Actions::Client]
@@ -141,9 +137,19 @@ module Auth0
       @logs ||= Auth0::Logs::Client.new(client: @raw_client)
     end
 
+    # @return [Auth0::MetricStreams::Client]
+    def metric_streams
+      @metric_streams ||= Auth0::MetricStreams::Client.new(client: @raw_client)
+    end
+
     # @return [Auth0::NetworkACLs::Client]
     def network_acls
       @network_acls ||= Auth0::NetworkACLs::Client.new(client: @raw_client)
+    end
+
+    # @return [Auth0::OrganizationTemplates::Client]
+    def organization_templates
+      @organization_templates ||= Auth0::OrganizationTemplates::Client.new(client: @raw_client)
     end
 
     # @return [Auth0::Organizations::Client]
@@ -236,6 +242,11 @@ module Auth0
       @users ||= Auth0::Users::Client.new(client: @raw_client)
     end
 
+    # @return [Auth0::WorkloadIdentityIssuers::Client]
+    def workload_identity_issuers
+      @workload_identity_issuers ||= Auth0::WorkloadIdentityIssuers::Client.new(client: @raw_client)
+    end
+
     # @return [Auth0::Anomaly::Client]
     def anomaly
       @anomaly ||= Auth0::Anomaly::Client.new(client: @raw_client)
@@ -277,5 +288,3 @@ module Auth0
     end
   end
 end
-
-require_relative "auth_client"

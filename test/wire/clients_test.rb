@@ -26,6 +26,7 @@ class ClientsWireTest < WireMockTestCase
       app_type: "app_type",
       external_client_id: "external_client_id",
       agent_id: "agent_id",
+      workload_identity_issuer_id: "workload_identity_issuer_id",
       q: "q",
       request_options: {
         additional_headers: {

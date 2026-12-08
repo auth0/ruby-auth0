@@ -13,6 +13,8 @@ module Auth0
       field :metadata, -> { Internal::Types::Hash[String, Object] }, optional: true, nullable: false
 
       field :branding, -> { Auth0::Types::EventStreamCloudEventOrgCreatedObjectBranding }, optional: true, nullable: false
+
+      field :is_app_entitlement_active, -> { Internal::Types::Boolean }, optional: true, nullable: false
     end
   end
 end

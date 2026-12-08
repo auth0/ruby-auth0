@@ -2,8 +2,8 @@
 
 module Auth0
   module Types
-    module ResetPhoneTemplateRequestContent
-      # ResetPhoneTemplateRequestContent is an alias for Object
+    module WorkloadIdentityIssuerDisplayName
+      # WorkloadIdentityIssuerDisplayName is an alias for String
 
       # @option str [String]
       #

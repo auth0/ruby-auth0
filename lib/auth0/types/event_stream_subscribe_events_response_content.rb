@@ -30,6 +30,12 @@ module Auth0
 
       member -> { Auth0::Types::EventStreamCloudEventGroupUpdated }, key: "GROUP_UPDATED"
 
+      member -> { Auth0::Types::EventStreamCloudEventOrgClientAdded }, key: "ORGANIZATION_CLIENT_ADDED"
+
+      member -> { Auth0::Types::EventStreamCloudEventOrgClientRemoved }, key: "ORGANIZATION_CLIENT_REMOVED"
+
+      member -> { Auth0::Types::EventStreamCloudEventOrgClientUpdated }, key: "ORGANIZATION_CLIENT_UPDATED"
+
       member -> { Auth0::Types::EventStreamCloudEventOrgConnectionAdded }, key: "ORGANIZATION_CONNECTION_ADDED"
 
       member -> { Auth0::Types::EventStreamCloudEventOrgConnectionRemoved }, key: "ORGANIZATION_CONNECTION_REMOVED"
@@ -54,9 +60,19 @@ module Auth0
 
       member -> { Auth0::Types::EventStreamCloudEventOrgUpdated }, key: "ORGANIZATION_UPDATED"
 
+      member -> { Auth0::Types::EventStreamCloudEventRoleCreated }, key: "ROLE_CREATED"
+
+      member -> { Auth0::Types::EventStreamCloudEventRoleDeleted }, key: "ROLE_DELETED"
+
+      member -> { Auth0::Types::EventStreamCloudEventRoleUpdated }, key: "ROLE_UPDATED"
+
       member -> { Auth0::Types::EventStreamCloudEventUserCreated }, key: "USER_CREATED"
 
       member -> { Auth0::Types::EventStreamCloudEventUserDeleted }, key: "USER_DELETED"
+
+      member -> { Auth0::Types::EventStreamCloudEventUserRoleAssigned }, key: "USER_ROLE_ASSIGNED"
+
+      member -> { Auth0::Types::EventStreamCloudEventUserRoleDeleted }, key: "USER_ROLE_DELETED"
 
       member -> { Auth0::Types::EventStreamCloudEventUserUpdated }, key: "USER_UPDATED"
 
