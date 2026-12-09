@@ -141,9 +141,19 @@ module Auth0
       @logs ||= Auth0::Logs::Client.new(client: @raw_client)
     end
 
+    # @return [Auth0::MetricStreams::Client]
+    def metric_streams
+      @metric_streams ||= Auth0::MetricStreams::Client.new(client: @raw_client)
+    end
+
     # @return [Auth0::NetworkACLs::Client]
     def network_acls
       @network_acls ||= Auth0::NetworkACLs::Client.new(client: @raw_client)
+    end
+
+    # @return [Auth0::OrganizationTemplates::Client]
+    def organization_templates
+      @organization_templates ||= Auth0::OrganizationTemplates::Client.new(client: @raw_client)
     end
 
     # @return [Auth0::Organizations::Client]
@@ -234,6 +244,11 @@ module Auth0
     # @return [Auth0::Users::Client]
     def users
       @users ||= Auth0::Users::Client.new(client: @raw_client)
+    end
+
+    # @return [Auth0::WorkloadIdentityIssuers::Client]
+    def workload_identity_issuers
+      @workload_identity_issuers ||= Auth0::WorkloadIdentityIssuers::Client.new(client: @raw_client)
     end
 
     # @return [Auth0::Anomaly::Client]

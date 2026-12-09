@@ -11,6 +11,8 @@ module Auth0
       field :display_name, -> { String }, optional: true, nullable: false
 
       field :metadata, -> { Internal::Types::Hash[String, Object] }, optional: true, nullable: false
+
+      field :is_app_entitlement_active, -> { Internal::Types::Boolean }, optional: true, nullable: false
     end
   end
 end

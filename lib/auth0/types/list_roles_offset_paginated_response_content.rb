@@ -9,6 +9,8 @@ module Auth0
 
       field :total, -> { Integer }, optional: false, nullable: false
 
+      field :total_is_capped, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
       field :roles, -> { Internal::Types::Array[Auth0::Types::Role] }, optional: true, nullable: false
     end
   end

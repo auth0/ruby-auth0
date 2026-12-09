@@ -15,6 +15,9 @@ module Auth0
       GROUP_ROLE_ASSIGNED = "group.role.assigned"
       GROUP_ROLE_DELETED = "group.role.deleted"
       GROUP_UPDATED = "group.updated"
+      ORGANIZATION_CLIENT_ADDED = "organization.client.added"
+      ORGANIZATION_CLIENT_REMOVED = "organization.client.removed"
+      ORGANIZATION_CLIENT_UPDATED = "organization.client.updated"
       ORGANIZATION_CONNECTION_ADDED = "organization.connection.added"
       ORGANIZATION_CONNECTION_REMOVED = "organization.connection.removed"
       ORGANIZATION_CONNECTION_UPDATED = "organization.connection.updated"
@@ -27,8 +30,13 @@ module Auth0
       ORGANIZATION_MEMBER_ROLE_ASSIGNED = "organization.member.role.assigned"
       ORGANIZATION_MEMBER_ROLE_DELETED = "organization.member.role.deleted"
       ORGANIZATION_UPDATED = "organization.updated"
+      ROLE_CREATED = "role.created"
+      ROLE_DELETED = "role.deleted"
+      ROLE_UPDATED = "role.updated"
       USER_CREATED = "user.created"
       USER_DELETED = "user.deleted"
+      USER_ROLE_ASSIGNED = "user.role.assigned"
+      USER_ROLE_DELETED = "user.role.deleted"
       USER_UPDATED = "user.updated"
     end
   end
