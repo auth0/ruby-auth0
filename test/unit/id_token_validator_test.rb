@@ -66,6 +66,15 @@ class IdTokenValidatorTest < Minitest::Test
     assert_valid(id_token("signing-key"))
   end
 
+  def test_ignores_keys_that_are_not_rsa_keys_in_the_refetched_jwks
+    old_key = JWT::JWK.new(OpenSSL::PKey::RSA.generate(2048), kid: "old-key").export
+    stub_jwks([old_key])
+    Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks # warm the cache with the set from before the rotation
+    stub_jwks([akp_jwk, @rsa_jwk])
+
+    assert_valid(id_token("signing-key"))
+  end
+
   def test_does_not_refetch_the_jwks_for_a_token_that_names_a_key_that_is_not_an_rsa_key
     stub_jwks([akp_jwk, @rsa_jwk])
     Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks # warm the cache
