@@ -33,7 +33,7 @@ class IdTokenValidatorTest < Minitest::Test
   end
 
   def test_validates_a_token_when_the_jwks_has_a_key_that_is_not_an_rsa_key
-    stub_jwks([unknown_type_jwk, okp_jwk, ec_jwk, @rsa_jwk])
+    stub_jwks([unknown_type_jwk, okp_jwk, ec_jwk, akp_jwk, @rsa_jwk])
 
     assert_valid(id_token("signing-key"))
   end
@@ -109,6 +109,11 @@ class IdTokenValidatorTest < Minitest::Test
   # A key of a type the jwt gem does not support
   def unknown_type_jwk
     { kty: "XYZ", kid: "unknown-key", use: "sig" }
+  end
+
+  # The key type used by ML-DSA keys (RFC 9964)
+  def akp_jwk
+    { kty: "AKP", alg: "ML-DSA-65", kid: "pq-key", use: "sig", pub: "AAAA" }
   end
 
   # A key of a type the jwt gem does not support without an additional library
