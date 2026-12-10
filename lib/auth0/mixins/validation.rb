@@ -79,7 +79,7 @@ module Auth0
             kid = header['kid']
             jwks = JSON.parse(JSON[algorithm.jwks], symbolize_names: true)
 
-            # Refetch on the key ids of all keys, so a key of an unsupported type does not trigger a refetch
+            # Look up the kid in all keys, so a key of an unsupported type does not trigger a refetch
             if !key_ids(jwks).include?(kid) && !algorithm.fetched_jwks?
               jwks = JSON.parse(JSON[algorithm.jwks(force: true)], symbolize_names: true)
             end
