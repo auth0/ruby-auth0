@@ -195,7 +195,7 @@ module Auth0
           end
 
           # @param request_options [Hash]
-          # @param params [Auth0::Types::ResetPhoneTemplateRequestContent]
+          # @param params [Auth0::Branding::Phone::Templates::Types::ResetPhoneTemplateRequestContent]
           # @option request_options [String] :base_url
           # @option request_options [Hash{String => Object}] :additional_headers
           # @option request_options [Hash{String => Object}] :additional_query_parameters
@@ -204,24 +204,20 @@ module Auth0
           # @option params [String] :id
           #
           # @example
-          #   client.branding.phone.templates.reset(
-          #     id: "id",
-          #     request: {
-          #       key: "value"
-          #     }
-          #   )
+          #   client.branding.phone.templates.reset(id: "id")
           #
           # @return [Auth0::Types::ResetPhoneTemplateResponseContent]
           def reset(request_options: {}, **params)
             params = Auth0::Internal::Types::Utils.normalize_keys(params)
-            path_param_names = %i[id]
-            body_params = params.except(*path_param_names)
+            request_data = Auth0::Branding::Phone::Templates::Types::ResetPhoneTemplateRequestContent.new(params).to_h
+            non_body_param_names = %w[id]
+            body = request_data.except(*non_body_param_names)
 
             request = Auth0::Internal::JSON::Request.new(
               base_url: request_options[:base_url],
               method: "PATCH",
               path: "branding/phone/templates/#{URI.encode_uri_component(params[:id].to_s)}/reset",
-              body: body_params,
+              body: body,
               request_options: request_options
             )
             begin

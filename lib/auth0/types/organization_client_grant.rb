@@ -14,6 +14,10 @@ module Auth0
       field :organization_usage, -> { Auth0::Types::OrganizationUsageEnum }, optional: true, nullable: false
 
       field :allow_any_organization, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
+      field :subject_type, -> { Auth0::Types::ClientGrantSubjectTypeEnum }, optional: false, nullable: false
+
+      field :allow_all_scopes, -> { Internal::Types::Boolean }, optional: true, nullable: false
     end
   end
 end

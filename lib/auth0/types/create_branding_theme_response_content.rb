@@ -7,7 +7,7 @@ module Auth0
 
       field :colors, -> { Auth0::Types::BrandingThemeColors }, optional: false, nullable: false
 
-      field :display_name, -> { String }, optional: false, nullable: false, api_name: "displayName"
+      field :display_name, -> { String }, optional: true, nullable: false, api_name: "displayName"
 
       field :fonts, -> { Auth0::Types::BrandingThemeFonts }, optional: false, nullable: false
 

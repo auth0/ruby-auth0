@@ -19,6 +19,8 @@ module Auth0
 
       field :provisioning, -> { Auth0::Types::ConnectionProfileProvisioning }, optional: true, nullable: false
 
+      field :domain_aliases_config, -> { Auth0::Types::ConnectionProfileDomainAliasesConfig }, optional: true, nullable: false
+
       field :cross_app_access_resource_app, -> { Auth0::Types::ConnectionProfileCrossAppAccessResourceApp }, optional: true, nullable: false
     end
   end

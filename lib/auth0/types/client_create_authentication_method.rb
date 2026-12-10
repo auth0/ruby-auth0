@@ -9,6 +9,8 @@ module Auth0
       field :tls_client_auth, -> { Auth0::Types::ClientCreateAuthenticationMethodTLSClientAuth }, optional: true, nullable: false
 
       field :self_signed_tls_client_auth, -> { Auth0::Types::CreateClientAuthenticationMethodSelfSignedTLSClientAuth }, optional: true, nullable: false
+
+      field :workload_federation, -> { Auth0::Types::ClientCreateAuthenticationMethodWorkloadFederation }, optional: true, nullable: false
     end
   end
 end

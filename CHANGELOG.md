@@ -1,5 +1,11 @@
 # Change Log
 
+## [v6.8.0](https://github.com/auth0/ruby-auth0/tree/v6.8.0) (2026-12-09)
+[Full Changelog](https://github.com/auth0/ruby-auth0/compare/v6.7.0...v6.8.0)
+
+**Added**
+- feat!: add Workload Federation, Metric Streams and Organization Templates [\#839](https://github.com/auth0/ruby-auth0/pull/839) ([fern-api[bot]](https://github.com/apps/fern-api))
+
 ## [v6.7.0](https://github.com/auth0/ruby-auth0/tree/v6.7.0) (2026-11-23)
 [Full Changelog](https://github.com/auth0/ruby-auth0/compare/v6.6.0...v6.7.0)
 

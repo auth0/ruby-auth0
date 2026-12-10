@@ -23,6 +23,8 @@ module Auth0
 
       member -> { Auth0::Types::PageComponentAuth0MyOrganizationDetailsEdit }, key: "PAGE_COMPONENT_AUTH0MY_ORGANIZATION_DETAILS_EDIT"
 
+      member -> { Auth0::Types::PageComponentAuth0MyOrganizationSSOProviderManagement }, key: "PAGE_COMPONENT_AUTH0MY_ORGANIZATION_SSO_PROVIDER_MANAGEMENT"
+
       member -> { Auth0::Types::PageComponentAuth0MyAccountPasskeyManagement }, key: "PAGE_COMPONENT_AUTH0MY_ACCOUNT_PASSKEY_MANAGEMENT"
 
       member -> { Auth0::Types::PageComponentAuth0MyAccountMfaManagement }, key: "PAGE_COMPONENT_AUTH0MY_ACCOUNT_MFA_MANAGEMENT"
