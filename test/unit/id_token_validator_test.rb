@@ -104,6 +104,12 @@ class IdTokenValidatorTest < Minitest::Test
     assert_valid(id_token("signing-key"))
   end
 
+  def test_ignores_jwks_entries_without_a_key_type
+    stub_jwks([{ kid: "no-kty", use: "sig" }, @rsa_jwk])
+
+    assert_valid(id_token("signing-key"))
+  end
+
   def test_does_not_remove_keys_from_the_cached_jwks
     stub_jwks([unknown_type_jwk, @rsa_jwk])
     algorithm = Auth0::Algorithm::RS256.jwks_url(JWKS_URL)
