@@ -66,6 +66,17 @@ class IdTokenValidatorTest < Minitest::Test
     assert_valid(id_token("signing-key"))
   end
 
+  def test_does_not_refetch_the_jwks_for_a_token_that_names_a_key_that_is_not_an_rsa_key
+    stub_jwks([akp_jwk, @rsa_jwk])
+    Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks # warm the cache
+
+    3.times do
+      assert_raises(Auth0::InvalidIdToken) { validator.validate(id_token("pq-key")) }
+    end
+
+    assert_requested(:get, JWKS_URL, times: 1)
+  end
+
   def test_does_not_remove_keys_from_the_cached_jwks
     stub_jwks([unknown_type_jwk, @rsa_jwk])
     algorithm = Auth0::Algorithm::RS256.jwks_url(JWKS_URL)
