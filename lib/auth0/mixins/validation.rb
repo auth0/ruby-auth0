@@ -53,9 +53,10 @@ module Auth0
 
         private
 
-        # Only RSA keys can verify RS256, and an unsupported key type makes the jwt gem reject the whole set
-        def rsa_keys_only(jwks)
-          jwks.merge(keys: jwks[:keys].select { |key| key.is_a?(Hash) && key[:kty] == 'RSA' })
+        # The jwt gem parses every key in the set, so a key it rejects (an unsupported type or a malformed key) fails the
+        # whole set. Only the RSA key with the key id of the token can verify an RS256 signature, so only pass that one.
+        def matching_rsa_keys(jwks, kid)
+          jwks.merge(keys: jwks[:keys].select { |key| key.is_a?(Hash) && key[:kty] == 'RSA' && key[:kid] == kid })
         end
 
         def key_ids(jwks)
@@ -84,7 +85,7 @@ module Auth0
               jwks = JSON.parse(JSON[algorithm.jwks(force: true)], symbolize_names: true)
             end
 
-            jwks = rsa_keys_only(jwks)
+            jwks = matching_rsa_keys(jwks, kid)
 
             options[:jwks] = jwks
           when Auth0::Algorithm::HS256
