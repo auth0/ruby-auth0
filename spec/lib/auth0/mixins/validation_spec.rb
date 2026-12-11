@@ -180,6 +180,16 @@ describe Auth0::Mixins::Validation::IdTokenValidator do
         expect { @instance.validate(valid_token) }.not_to raise_exception
       end
 
+      it 'is expected to ignore keys that are not RSA keys in the JWK set that is fetched again' do
+        rsa_key = OpenSSL::PKey::RSA.generate(2048)
+        new_jwk = JWT::JWK.new(rsa_key, kid: 'new-key').export
+        token = JWT.encode({ iss: CONTEXT[:issuer], sub: 'user123', aud: CONTEXT[:audience], exp: CLOCK, iat: CLOCK }, rsa_key, 'RS256', { kid: 'new-key' })
+        Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks # warm the cache with the set from before the rotation
+        stub_jwks({ 'keys': [AKP_JWK, new_jwk] })
+
+        expect { @instance.validate(token) }.not_to raise_exception
+      end
+
       it 'is expected to raise an error when the token names a key that is not an RSA key' do
         stub_jwks({ 'keys': [UNKNOWN_TYPE_JWK, RSA_PUB_KEY_JWK_1] })
         token = JWT.encode({ iss: CONTEXT[:issuer] }, OpenSSL::PKey::RSA.generate(2048), 'RS256', { kid: 'unknown-key' })
