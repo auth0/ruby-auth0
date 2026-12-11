@@ -65,6 +65,20 @@ class IdTokenValidatorTest < Minitest::Test
     assert_valid(id_token("signing-key"))
   end
 
+  def test_validates_a_token_when_another_rsa_key_in_the_jwks_is_malformed
+    stub_jwks([malformed_rsa_jwk, @rsa_jwk])
+
+    assert_valid(id_token("signing-key"))
+  end
+
+  def test_fails_when_the_rsa_key_of_the_token_is_malformed
+    stub_jwks([malformed_rsa_jwk, @rsa_jwk])
+
+    error = assert_raises(Auth0::InvalidIdToken) { validator.validate(id_token("malformed-key")) }
+
+    assert_equal 'Could not find a public key for Key ID (kid) "malformed-key"', error.message
+  end
+
   def test_does_not_refetch_the_jwks_for_a_token_that_names_a_key_that_is_not_an_rsa_key
     stub_jwks([akp_jwk, @rsa_jwk])
     Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks # warm the cache
@@ -153,6 +167,11 @@ class IdTokenValidatorTest < Minitest::Test
   # A key of a type the jwt gem does not support
   def unknown_type_jwk
     { kty: "XYZ", kid: "unknown-key", use: "sig" }
+  end
+
+  # An RSA key without the required modulus
+  def malformed_rsa_jwk
+    { kty: "RSA", kid: "malformed-key", use: "sig", e: "AQAB" }
   end
 
   # The key type used by ML-DSA keys (RFC 9964)
