@@ -8,6 +8,12 @@ JWKS_RESPONSE_1 = { 'keys': [RSA_PUB_KEY_JWK_1] }.freeze
 JWKS_RESPONSE_2 = { 'keys': [RSA_PUB_KEY_JWK_2] }.freeze
 JWKS_URL = 'https://tokens-test.auth0.com/.well-known/jwks.json'.freeze
 JWKS_URL_2 = 'https://tokens-test2.auth0.com/.well-known/jwks.json'.freeze
+# Keys that cannot verify an RS256 signature, which a JWK set may contain next to RSA keys.
+UNKNOWN_TYPE_JWK = { 'kty': 'XYZ', 'kid': 'unknown-key', 'use': 'sig' }.freeze
+OKP_JWK = { 'kty': 'OKP', 'crv': 'Ed25519', 'kid': 'okp-key', 'use': 'sig', 'x': 'WZYcdrb3424yJFwZVOKVftrg1SxmH1vcy-wvvyRNk9M' }.freeze
+EC_JWK = { 'kty': 'EC', 'crv': 'P-256', 'kid': 'ec-key', 'use': 'sig', 'x': 'f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU', 'y': 'x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0' }.freeze
+# The key type used by ML-DSA keys (RFC 9964)
+AKP_JWK = { 'kty': 'AKP', 'alg': 'ML-DSA-65', 'kid': 'pq-key', 'use': 'sig', 'pub': 'AAAA' }.freeze
 HMAC_SHARED_SECRET = 'secret'.freeze
 
 LEEWAY = 60
@@ -127,6 +133,96 @@ describe Auth0::Mixins::Validation::IdTokenValidator do
       @instance.validate(token)
 
       expect(a_request(:get, JWKS_URL)).to have_been_made.twice
+    end
+
+    context 'when the JWK set contains keys that are not RSA keys' do
+      let(:valid_token) { 'eyJhbGciOiJSUzI1NiIsImtpZCI6InRlc3Qta2V5LTEifQ.eyJpc3MiOiJodHRwczovL3Rva2Vucy10ZXN0LmF1dGgwLmNvbS8iLCJzdWIiOiJhdXRoMHwxMjM0NTY3ODkiLCJhdWQiOlsidG9rZW5zLXRlc3QtMTIzIiwiZXh0ZXJuYWwtdGVzdC05OTkiXSwiZXhwIjoxNTg3NzY1MzYxLCJpYXQiOjE1ODc1OTI1NjEsIm5vbmNlIjoiYTFiMmMzZDRlNSIsImF6cCI6InRva2Vucy10ZXN0LTEyMyIsImF1dGhfdGltZSI6MTU4NzY3ODk2MX0.jE00ARUiAwrKEoAMwbioKYj4bUZjmg31V7McDtIPsJJ16rYcvI-e5mtSSMgCmAom6t-WA7dsSWCJUlBCW2nAMvyCZ-hj8HG9Z0RmQEiwig9Fk22avoX94zdx65TwAeDfn2uMRaX_ps3TJcn4nymUtMp8Lps_vMw15eJerKThlSO4KuLTrvDDdRaCRamAd7jxuzhiwOt0mB0TVD55b5itA02pGuyapbjQXvvLYEx8OgpyIaAkB9Ry25abgjev0bSw2kjFZckG3lv9QgvZM85m9l3Rbrc6msNPGfMDFWGyT3Tu2ObqnSEA-57hZeuCbFrOya3vUwgSlc66rfvZj2xpzg' }
+
+      it 'is expected not to raise an error when a key of an unknown type is listed before the RSA key' do
+        stub_jwks({ 'keys': [UNKNOWN_TYPE_JWK, RSA_PUB_KEY_JWK_1] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
+      it 'is expected not to raise an error when an OKP key is listed before the RSA key' do
+        stub_jwks({ 'keys': [OKP_JWK, RSA_PUB_KEY_JWK_1] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
+      it 'is expected not to raise an error when an EC key is listed before the RSA key' do
+        stub_jwks({ 'keys': [EC_JWK, RSA_PUB_KEY_JWK_1] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
+      it 'is expected not to raise an error when an AKP key is listed before the RSA key' do
+        stub_jwks({ 'keys': [AKP_JWK, RSA_PUB_KEY_JWK_1] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
+      it 'is expected not to raise an error when a key is listed after the RSA key' do
+        stub_jwks({ 'keys': [RSA_PUB_KEY_JWK_1, UNKNOWN_TYPE_JWK] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
+      it 'is expected not to raise an error when a key has no kty' do
+        stub_jwks({ 'keys': [{ 'kid': 'no-kty', 'use': 'sig' }, RSA_PUB_KEY_JWK_1] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
+      it 'is expected not to raise an error when an entry of the JWK set is not a key' do
+        stub_jwks({ 'keys': ['not a key', RSA_PUB_KEY_JWK_1] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
+      it 'is expected to ignore keys that are not RSA keys in the JWK set that is fetched again' do
+        rsa_key = OpenSSL::PKey::RSA.generate(2048)
+        new_jwk = JWT::JWK.new(rsa_key, kid: 'new-key').export
+        token = JWT.encode({ iss: CONTEXT[:issuer], sub: 'user123', aud: CONTEXT[:audience], exp: CLOCK, iat: CLOCK }, rsa_key, 'RS256', { kid: 'new-key' })
+        Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks # warm the cache with the set from before the rotation
+        stub_jwks({ 'keys': [AKP_JWK, new_jwk] })
+
+        expect { @instance.validate(token) }.not_to raise_exception
+      end
+
+      it 'is expected to raise an error when the token names a key that is not an RSA key' do
+        stub_jwks({ 'keys': [UNKNOWN_TYPE_JWK, RSA_PUB_KEY_JWK_1] })
+        token = JWT.encode({ iss: CONTEXT[:issuer] }, OpenSSL::PKey::RSA.generate(2048), 'RS256', { kid: 'unknown-key' })
+
+        expect { @instance.validate(token) }.to raise_exception('Could not find a public key for Key ID (kid) "unknown-key"')
+      end
+
+      it 'is expected not to fetch the JWK set again when the token names a key that is not an RSA key' do
+        stub_jwks({ 'keys': [AKP_JWK, RSA_PUB_KEY_JWK_1] })
+        Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks
+        token = JWT.encode({ iss: CONTEXT[:issuer] }, OpenSSL::PKey::RSA.generate(2048), 'RS256', { kid: 'pq-key' })
+
+        3.times do
+          expect { Auth0::Mixins::Validation::IdTokenValidator.new(CONTEXT.merge({ algorithm: Auth0::Algorithm::RS256.jwks_url(JWKS_URL) })).validate(token) }
+            .to raise_exception('Could not find a public key for Key ID (kid) "pq-key"')
+        end
+
+        expect(a_request(:get, JWKS_URL)).to have_been_made.once
+      end
+
+      it 'is expected to raise an error when none of the keys is an RSA key' do
+        stub_jwks({ 'keys': [UNKNOWN_TYPE_JWK] })
+
+        expect { @instance.validate(valid_token) }.to raise_exception('Could not find a public key for Key ID (kid) "test-key-1"')
+      end
+
+      it 'is expected not to remove keys from the cached JWK set' do
+        stub_jwks({ 'keys': [UNKNOWN_TYPE_JWK, RSA_PUB_KEY_JWK_1] })
+
+        @instance.validate(valid_token)
+
+        expect(Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks['keys'].length).to eq(2)
+      end
     end
   end
 
