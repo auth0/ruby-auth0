@@ -187,6 +187,19 @@ describe Auth0::Mixins::Validation::IdTokenValidator do
         expect { @instance.validate(token) }.to raise_exception('Could not find a public key for Key ID (kid) "unknown-key"')
       end
 
+      it 'is expected not to fetch the JWK set again when the token names a key that is not an RSA key' do
+        stub_jwks({ 'keys': [AKP_JWK, RSA_PUB_KEY_JWK_1] })
+        Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks
+        token = JWT.encode({ iss: CONTEXT[:issuer] }, OpenSSL::PKey::RSA.generate(2048), 'RS256', { kid: 'pq-key' })
+
+        3.times do
+          expect { Auth0::Mixins::Validation::IdTokenValidator.new(CONTEXT.merge({ algorithm: Auth0::Algorithm::RS256.jwks_url(JWKS_URL) })).validate(token) }
+            .to raise_exception('Could not find a public key for Key ID (kid) "pq-key"')
+        end
+
+        expect(a_request(:get, JWKS_URL)).to have_been_made.once
+      end
+
       it 'is expected to raise an error when none of the keys is an RSA key' do
         stub_jwks({ 'keys': [UNKNOWN_TYPE_JWK] })
 

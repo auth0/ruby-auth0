@@ -58,6 +58,10 @@ module Auth0
           jwks.merge(keys: jwks[:keys].select { |key| key.is_a?(Hash) && key[:kty] == 'RSA' })
         end
 
+        def key_ids(jwks)
+          jwks[:keys].select { |key| key.is_a?(Hash) }.map { |key| key[:kid] }
+        end
+
         # rubocop:disable Metrics/MethodLength, Metrics/AbcSize, Metrics/CyclomaticComplexity
         def decode_and_validate_signature(id_token, header)
           algorithm = @context[:algorithm]
@@ -73,11 +77,14 @@ module Auth0
           case algorithm
           when Auth0::Algorithm::RS256
             kid = header['kid']
-            jwks = rsa_keys_only(JSON.parse(JSON[algorithm.jwks], symbolize_names: true))
+            jwks = JSON.parse(JSON[algorithm.jwks], symbolize_names: true)
 
-            if !jwks[:keys].find { |key| key[:kid] == kid } && !algorithm.fetched_jwks?
-              jwks = rsa_keys_only(JSON.parse(JSON[algorithm.jwks(force: true)], symbolize_names: true))
+            # Look up the kid in all keys, so a key of an unsupported type does not trigger a refetch
+            if !key_ids(jwks).include?(kid) && !algorithm.fetched_jwks?
+              jwks = JSON.parse(JSON[algorithm.jwks(force: true)], symbolize_names: true)
             end
+
+            jwks = rsa_keys_only(jwks)
 
             options[:jwks] = jwks
           when Auth0::Algorithm::HS256
