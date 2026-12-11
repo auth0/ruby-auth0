@@ -12,6 +12,8 @@ JWKS_URL_2 = 'https://tokens-test2.auth0.com/.well-known/jwks.json'.freeze
 UNKNOWN_TYPE_JWK = { 'kty': 'XYZ', 'kid': 'unknown-key', 'use': 'sig' }.freeze
 OKP_JWK = { 'kty': 'OKP', 'crv': 'Ed25519', 'kid': 'okp-key', 'use': 'sig', 'x': 'WZYcdrb3424yJFwZVOKVftrg1SxmH1vcy-wvvyRNk9M' }.freeze
 EC_JWK = { 'kty': 'EC', 'crv': 'P-256', 'kid': 'ec-key', 'use': 'sig', 'x': 'f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU', 'y': 'x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0' }.freeze
+# The key type used by ML-DSA keys (RFC 9964)
+AKP_JWK = { 'kty': 'AKP', 'alg': 'ML-DSA-65', 'kid': 'pq-key', 'use': 'sig', 'pub': 'AAAA' }.freeze
 HMAC_SHARED_SECRET = 'secret'.freeze
 
 LEEWAY = 60
@@ -150,6 +152,12 @@ describe Auth0::Mixins::Validation::IdTokenValidator do
 
       it 'is expected not to raise an error when an EC key is listed before the RSA key' do
         stub_jwks({ 'keys': [EC_JWK, RSA_PUB_KEY_JWK_1] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
+      it 'is expected not to raise an error when an AKP key is listed before the RSA key' do
+        stub_jwks({ 'keys': [AKP_JWK, RSA_PUB_KEY_JWK_1] })
 
         expect { @instance.validate(valid_token) }.not_to raise_exception
       end
