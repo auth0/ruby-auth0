@@ -53,6 +53,11 @@ module Auth0
 
         private
 
+        # Only RSA keys can verify RS256, and an unsupported key type makes the jwt gem reject the whole set
+        def rsa_keys_only(jwks)
+          jwks.merge(keys: jwks[:keys].select { |key| key.is_a?(Hash) && key[:kty] == 'RSA' })
+        end
+
         # rubocop:disable Metrics/MethodLength, Metrics/AbcSize, Metrics/CyclomaticComplexity
         def decode_and_validate_signature(id_token, header)
           algorithm = @context[:algorithm]
@@ -68,15 +73,10 @@ module Auth0
           case algorithm
           when Auth0::Algorithm::RS256
             kid = header['kid']
-            # Only RSA keys can verify RS256, and an unsupported key type makes the jwt gem reject the whole set
-            rsa_keys_only = lambda do |key_set|
-              key_set.merge(keys: key_set[:keys].select { |key| key.is_a?(Hash) && key[:kty] == 'RSA' })
-            end
-
-            jwks = rsa_keys_only.call(JSON.parse(JSON[algorithm.jwks], symbolize_names: true))
+            jwks = rsa_keys_only(JSON.parse(JSON[algorithm.jwks], symbolize_names: true))
 
             if !jwks[:keys].find { |key| key[:kid] == kid } && !algorithm.fetched_jwks?
-              jwks = rsa_keys_only.call(JSON.parse(JSON[algorithm.jwks(force: true)], symbolize_names: true))
+              jwks = rsa_keys_only(JSON.parse(JSON[algorithm.jwks(force: true)], symbolize_names: true))
             end
 
             options[:jwks] = jwks
