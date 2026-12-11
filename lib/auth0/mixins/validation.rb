@@ -68,8 +68,7 @@ module Auth0
           case algorithm
           when Auth0::Algorithm::RS256
             kid = header['kid']
-            # Only RSA keys can verify an RS256 signature. A key of another type that the jwt gem does not
-            # support makes it reject the whole JWK set, so these keys are left out.
+            # Only RSA keys can verify RS256, and an unsupported key type makes the jwt gem reject the whole set
             rsa_keys_only = lambda do |key_set|
               key_set.merge(keys: key_set[:keys].select { |key| key.is_a?(Hash) && key[:kty] == 'RSA' })
             end
