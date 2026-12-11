@@ -14,21 +14,46 @@ permissions:
 ### TODO: Also remove `get-prerelease`, `get-version`, `rubygems-publish`, `release-create`, `tag-create` and `tag-exists` actions from this repo's .github/actions folder and `ruby-release` from `./github/workflows` once the repo is public.
 
 jobs:
-  rl-scanner:
-    uses: ./.github/workflows/rl-scanner.yml
-    with:
-      ruby-version: 3.2
-    secrets:
-      RLSECURE_LICENSE: ${{ secrets.RLSECURE_LICENSE }}
-      RLSECURE_SITE_KEY: ${{ secrets.RLSECURE_SITE_KEY }}
-      SIGNAL_HANDLER_TOKEN: ${{ secrets.SIGNAL_HANDLER_TOKEN }}
-      PRODSEC_TOOLS_USER: ${{ secrets.PRODSEC_TOOLS_USER }}
-      PRODSEC_TOOLS_TOKEN: ${{ secrets.PRODSEC_TOOLS_TOKEN }}
-      PRODSEC_TOOLS_ARN: ${{ secrets.PRODSEC_TOOLS_ARN }}
+  # TODO: Re-enable rl-scanner once it is configured for the v5 branch.
+  # rl-scanner:
+  #   if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.merged && startsWith(github.event.pull_request.head.ref, 'release/'))
+  #   runs-on: ubuntu-latest
+
+  #   steps:
+  #     - uses: actions/checkout@v6
+
+  #     - name: Configure Ruby
+  #       uses: ./.github/actions/setup
+  #       with:
+  #         ruby: 3.2
+
+  #     - name: Build RubyGems
+  #       shell: bash
+  #       run: |
+  #         gem build *.gemspec
+  #         echo "gem_file=$(ls *.gem)" >> $GITHUB_ENV
+
+  #     - id: get_version
+  #       uses: ./.github/actions/get-version
+
+  #     - name: Run RL Scanner
+  #       uses: auth0/devsecops-tooling/.github/actions/rl-scan@main
+  #       with:
+  #         artifact-name: ${{ github.event.repository.name }}
+  #         artifact-path: ${{ github.workspace }}/${{ env.gem_file }}
+  #         version: ${{ steps.get_version.outputs.version }}
+  #         RLSECURE_LICENSE: ${{ secrets.RLSECURE_LICENSE }}
+  #         RLSECURE_SITE_KEY: ${{ secrets.RLSECURE_SITE_KEY }}
+  #         SIGNAL_HANDLER_TOKEN: ${{ secrets.SIGNAL_HANDLER_TOKEN }}
+  #         SIGNAL_HANDLER_DOMAIN: ${{ secrets.SIGNAL_HANDLER_DOMAIN }}
+  #         PRODSEC_TOOLS_ARN: ${{ secrets.PRODSEC_TOOLS_ARN }}
+  #         PRODSEC_TOOLS_USER: ${{ secrets.PRODSEC_TOOLS_USER }}
+  #         PRODSEC_TOOLS_TOKEN: ${{ secrets.PRODSEC_TOOLS_TOKEN }}
+  #         PRODSEC_PYTHON_TOOLS_REPO: ${{ secrets.PRODSEC_PYTHON_TOOLS_REPO }}
 
   release:
     uses: ./.github/workflows/ruby-release.yml
-    needs: rl-scanner
+    # needs: rl-scanner
     with:
       ruby-version: 3.2
     secrets:
