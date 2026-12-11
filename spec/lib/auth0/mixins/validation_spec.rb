@@ -136,8 +136,20 @@ describe Auth0::Mixins::Validation::IdTokenValidator do
     context 'when the JWK set contains keys that are not RSA keys' do
       let(:valid_token) { 'eyJhbGciOiJSUzI1NiIsImtpZCI6InRlc3Qta2V5LTEifQ.eyJpc3MiOiJodHRwczovL3Rva2Vucy10ZXN0LmF1dGgwLmNvbS8iLCJzdWIiOiJhdXRoMHwxMjM0NTY3ODkiLCJhdWQiOlsidG9rZW5zLXRlc3QtMTIzIiwiZXh0ZXJuYWwtdGVzdC05OTkiXSwiZXhwIjoxNTg3NzY1MzYxLCJpYXQiOjE1ODc1OTI1NjEsIm5vbmNlIjoiYTFiMmMzZDRlNSIsImF6cCI6InRva2Vucy10ZXN0LTEyMyIsImF1dGhfdGltZSI6MTU4NzY3ODk2MX0.jE00ARUiAwrKEoAMwbioKYj4bUZjmg31V7McDtIPsJJ16rYcvI-e5mtSSMgCmAom6t-WA7dsSWCJUlBCW2nAMvyCZ-hj8HG9Z0RmQEiwig9Fk22avoX94zdx65TwAeDfn2uMRaX_ps3TJcn4nymUtMp8Lps_vMw15eJerKThlSO4KuLTrvDDdRaCRamAd7jxuzhiwOt0mB0TVD55b5itA02pGuyapbjQXvvLYEx8OgpyIaAkB9Ry25abgjev0bSw2kjFZckG3lv9QgvZM85m9l3Rbrc6msNPGfMDFWGyT3Tu2ObqnSEA-57hZeuCbFrOya3vUwgSlc66rfvZj2xpzg' }
 
-      it 'is expected not to raise an error when the keys are listed before the RSA key' do
-        stub_jwks({ 'keys': [UNKNOWN_TYPE_JWK, OKP_JWK, EC_JWK, RSA_PUB_KEY_JWK_1] })
+      it 'is expected not to raise an error when a key of an unknown type is listed before the RSA key' do
+        stub_jwks({ 'keys': [UNKNOWN_TYPE_JWK, RSA_PUB_KEY_JWK_1] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
+      it 'is expected not to raise an error when an OKP key is listed before the RSA key' do
+        stub_jwks({ 'keys': [OKP_JWK, RSA_PUB_KEY_JWK_1] })
+
+        expect { @instance.validate(valid_token) }.not_to raise_exception
+      end
+
+      it 'is expected not to raise an error when an EC key is listed before the RSA key' do
+        stub_jwks({ 'keys': [EC_JWK, RSA_PUB_KEY_JWK_1] })
 
         expect { @instance.validate(valid_token) }.not_to raise_exception
       end
