@@ -45,3 +45,10 @@ runs:
         files: ${{ inputs.files }}
       env:
         GITHUB_TOKEN: ${{ inputs.token }}
+
+    # v5 is a maintenance line, so the newest major stays the Latest release
+    - shell: bash
+      run: gh release edit "${TAG_NAME}" --latest=false --repo "${GITHUB_REPOSITORY}"
+      env:
+        TAG_NAME: ${{ inputs.tag }}
+        GH_TOKEN: ${{ inputs.token }}
