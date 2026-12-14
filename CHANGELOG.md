@@ -1,5 +1,12 @@
 # Change Log
 
+## [v6.8.1](https://github.com/auth0/ruby-auth0/tree/v6.8.1) (2026-12-14)
+[Full Changelog](https://github.com/auth0/ruby-auth0/compare/v6.8.0...v6.8.1)
+
+**Fixed**
+- fix: ignore keys that are not RSA keys when validating an ID token [\#845](https://github.com/auth0/ruby-auth0/pull/845) ([frederikprijck](https://github.com/frederikprijck))
+- fix: send the Auth0-Client header on the JWKS request when validating an ID token [\#853](https://github.com/auth0/ruby-auth0/pull/853) ([frederikprijck](https://github.com/frederikprijck))
+
 ## [v6.8.0](https://github.com/auth0/ruby-auth0/tree/v6.8.0) (2026-12-09)
 [Full Changelog](https://github.com/auth0/ruby-auth0/compare/v6.7.0...v6.8.0)
 
