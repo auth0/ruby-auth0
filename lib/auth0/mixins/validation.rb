@@ -294,6 +294,10 @@ module Auth0
         # @see https://auth0.com/docs/tokens/concepts/signing-algorithms
         class RS256 < JWTAlgorithm
           include Auth0::Mixins::HTTPProxy
+          include Auth0::Mixins::Headers
+
+          # Only used to build the header of the JWKS request, not part of the API of this class
+          private :telemetry, :telemetry_encoded, :client_headers
 
           @@cache = Zache.new.freeze
 
@@ -322,6 +326,7 @@ module Auth0
             @lifetime = lifetime
             @jwks_url = jwks_url
             @did_fetch_jwks = false
+            @headers = { 'Auth0-Client' => telemetry_encoded }
           end
 
           # Returns the algorithm name.
