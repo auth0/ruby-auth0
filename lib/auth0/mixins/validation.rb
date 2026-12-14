@@ -326,7 +326,6 @@ module Auth0
             @lifetime = lifetime
             @jwks_url = jwks_url
             @did_fetch_jwks = false
-            # Identify the SDK on the request for the JWKS, as on the other requests of the SDK
             @headers = { 'Auth0-Client' => telemetry_encoded }
           end
 

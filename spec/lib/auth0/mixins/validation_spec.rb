@@ -541,7 +541,6 @@ describe Auth0::Algorithm::RS256 do
 
       Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks
 
-      # Only the Auth0-Client header is added: no Content-Type and no credentials
       only_auth0_client = a_request(:get, JWKS_URL).with(headers: { 'Auth0-Client' => expected }) do |request|
         (request.headers.keys & %w[Content-Type Authorization]).empty?
       end
@@ -549,6 +548,12 @@ describe Auth0::Algorithm::RS256 do
       sent = JSON.parse(Base64.urlsafe_decode64(expected))
       expect(sent['name']).to eq('ruby-auth0')
       expect(sent['version']).to eq(Auth0::VERSION)
+    end
+
+    it 'is expected not to make the telemetry helpers public' do
+      public_methods = Auth0::Algorithm::RS256.public_instance_methods
+
+      expect(public_methods & %i[telemetry telemetry_encoded client_headers]).to be_empty
     end
 
     it 'is expected to return a jwks' do
