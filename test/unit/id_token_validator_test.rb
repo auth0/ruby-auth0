@@ -34,12 +34,10 @@ class IdTokenValidatorTest < Minitest::Test
 
   def test_sends_the_auth0_client_header_when_fetching_the_jwks
     stub_jwks([@rsa_jwk])
-    # The header the other requests of the SDK send
     expected = Object.new.extend(Auth0::Mixins::Headers).client_headers["Auth0-Client"]
 
     assert_valid(id_token("signing-key"))
 
-    # Only the Auth0-Client header is added: no Content-Type and no credentials
     assert_requested(:get, JWKS_URL, headers: { "Auth0-Client" => expected }) do |request|
       request.headers.keys.none? { |name| %w[Content-Type Authorization].include?(name) }
     end
@@ -47,6 +45,12 @@ class IdTokenValidatorTest < Minitest::Test
 
     assert_equal "ruby-auth0", sent["name"]
     assert_equal Auth0::VERSION, sent["version"]
+  end
+
+  def test_does_not_make_the_telemetry_helpers_public
+    public_methods = Auth0::Algorithm::RS256.public_instance_methods
+
+    assert_empty public_methods & %i[telemetry telemetry_encoded client_headers]
   end
 
   def test_validates_a_token_when_the_jwks_has_a_key_of_an_unknown_type
