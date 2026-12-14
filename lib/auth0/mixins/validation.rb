@@ -295,6 +295,8 @@ module Auth0
         class RS256 < JWTAlgorithm
           include Auth0::Mixins::HTTPProxy
           include Auth0::Mixins::Headers
+          # Only used to build the header of the JWKS request, not part of the API of this class
+          private :telemetry, :telemetry_encoded, :client_headers
 
           @@cache = Zache.new.freeze
 

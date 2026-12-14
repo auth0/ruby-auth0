@@ -541,7 +541,11 @@ describe Auth0::Algorithm::RS256 do
 
       Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks
 
-      expect(a_request(:get, JWKS_URL).with(headers: { 'Auth0-Client' => expected })).to have_been_made.once
+      # Only the Auth0-Client header is added: no Content-Type and no credentials
+      only_auth0_client = a_request(:get, JWKS_URL).with(headers: { 'Auth0-Client' => expected }) do |request|
+        (request.headers.keys & %w[Content-Type Authorization]).empty?
+      end
+      expect(only_auth0_client).to have_been_made.once
       sent = JSON.parse(Base64.urlsafe_decode64(expected))
       expect(sent['name']).to eq('ruby-auth0')
       expect(sent['version']).to eq(Auth0::VERSION)
