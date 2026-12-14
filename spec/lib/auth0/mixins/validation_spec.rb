@@ -536,6 +536,17 @@ describe Auth0::Algorithm::RS256 do
       expect(instance).to respond_to(:fetched_jwks?)
     end
 
+    it 'is expected to send the Auth0-Client header when fetching the jwks' do
+      expected = Object.new.extend(Auth0::Mixins::Headers).client_headers['Auth0-Client']
+
+      Auth0::Algorithm::RS256.jwks_url(JWKS_URL).jwks
+
+      expect(a_request(:get, JWKS_URL).with(headers: { 'Auth0-Client' => expected })).to have_been_made.once
+      sent = JSON.parse(Base64.urlsafe_decode64(expected))
+      expect(sent['name']).to eq('ruby-auth0')
+      expect(sent['version']).to eq(Auth0::VERSION)
+    end
+
     it 'is expected to return a jwks' do
       instance = Auth0::Algorithm::RS256.jwks_url(JWKS_URL)
 
