@@ -39,7 +39,10 @@ class IdTokenValidatorTest < Minitest::Test
 
     assert_valid(id_token("signing-key"))
 
-    assert_requested(:get, JWKS_URL, headers: { "Auth0-Client" => expected })
+    # Only the Auth0-Client header is added: no Content-Type and no credentials
+    assert_requested(:get, JWKS_URL, headers: { "Auth0-Client" => expected }) do |request|
+      request.headers.keys.none? { |name| %w[Content-Type Authorization].include?(name) }
+    end
     sent = JSON.parse(Base64.urlsafe_decode64(expected))
 
     assert_equal "ruby-auth0", sent["name"]
