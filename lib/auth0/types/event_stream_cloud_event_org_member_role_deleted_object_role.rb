@@ -7,6 +7,10 @@ module Auth0
       field :id, -> { String }, optional: false, nullable: false
 
       field :name, -> { String }, optional: false, nullable: false
+
+      field :type, -> { Auth0::Types::EventStreamCloudEventOrgMemberRoleDeletedObjectRoleType }, optional: true, nullable: false
+
+      field :owner_id, -> { Auth0::Types::EventStreamCloudEventOrgMemberRoleDeletedObjectRoleOwnerID }, optional: true, nullable: false
     end
   end
 end

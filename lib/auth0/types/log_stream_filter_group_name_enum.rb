@@ -27,6 +27,7 @@ module Auth0
       AGENT_GATEWAY_AUTHENTICATION_FAIL = "agent_gateway.authentication.fail"
       AGENT_GATEWAY_OPERATION_FAIL = "agent_gateway.operation.fail"
       AGENT_GATEWAY_OPERATION_SUCCESS = "agent_gateway.operation.success"
+      EXPERIMENT_NOTIFICATION = "experiment.notification"
       OTHER = "other"
     end
   end

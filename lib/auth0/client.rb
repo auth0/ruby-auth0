@@ -285,11 +285,6 @@ module Auth0
     def tenants
       @tenants ||= Auth0::Tenants::Client.new(client: @raw_client)
     end
-
-    # @return [Auth0::VerifiableCredentials::Client]
-    def verifiable_credentials
-      @verifiable_credentials ||= Auth0::VerifiableCredentials::Client.new(client: @raw_client)
-    end
   end
 end
 

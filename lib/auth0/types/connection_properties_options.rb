@@ -72,6 +72,22 @@ module Auth0
 
       field :dpop_signing_alg, -> { Auth0::Types::ConnectionDpopSigningAlgEnum }, optional: true, nullable: false
 
+      field :id_token_encrypted_response_alg, -> { Auth0::Types::ConnectionIDTokenEncryptedResponseAlgEnum }, optional: true, nullable: false
+
+      field :id_token_encrypted_response_encs, -> { Internal::Types::Array[Auth0::Types::ConnectionIDTokenEncryptedResponseEncEnum] }, optional: true, nullable: false
+
+      field :require_id_token_encrypted_response, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
+      field :require_userinfo_encrypted_response, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
+      field :require_userinfo_signed_response, -> { Internal::Types::Boolean }, optional: true, nullable: false
+
+      field :userinfo_encrypted_response_alg, -> { Auth0::Types::ConnectionUserinfoEncryptedResponseAlgEnum }, optional: true, nullable: false
+
+      field :userinfo_encrypted_response_encs, -> { Internal::Types::Array[Auth0::Types::ConnectionUserinfoEncryptedResponseEncEnum] }, optional: true, nullable: false
+
+      field :userinfo_signed_response_algs, -> { Internal::Types::Array[Auth0::Types::ConnectionUserinfoSignedResponseAlgEnum] }, optional: true, nullable: false
+
       field :enable_pushed_authorization_requests, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
       field :pushed_authorization_request_endpoint, -> { String }, optional: true, nullable: false
