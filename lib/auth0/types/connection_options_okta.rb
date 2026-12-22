@@ -22,6 +22,10 @@ module Auth0
 
       field :icon_url, -> { String }, optional: true, nullable: false
 
+      field :id_token_encrypted_response_alg, -> { Auth0::Types::ConnectionIDTokenEncryptedResponseAlgEnum }, optional: true, nullable: false
+
+      field :id_token_encrypted_response_encs, -> { Internal::Types::Array[Auth0::Types::ConnectionIDTokenEncryptedResponseEncEnum] }, optional: true, nullable: false
+
       field :id_token_session_expiry_supported, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
       field :id_token_signed_response_algs, -> { Internal::Types::Array[Auth0::Types::ConnectionIDTokenSignedResponseAlgEnum] }, optional: true, nullable: false
@@ -33,6 +37,8 @@ module Auth0
       field :oidc_metadata, -> { Auth0::Types::ConnectionOptionsOidcMetadata }, optional: true, nullable: false
 
       field :pushed_authorization_request_endpoint, -> { String }, optional: true, nullable: false
+
+      field :require_id_token_encrypted_response, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
       field :scope, -> { String }, optional: true, nullable: false
 

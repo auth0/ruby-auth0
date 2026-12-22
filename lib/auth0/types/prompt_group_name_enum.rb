@@ -26,6 +26,7 @@ module Auth0
       MFA_VOICE = "mfa-voice"
       MFA_PHONE = "mfa-phone"
       MFA_WEBAUTHN = "mfa-webauthn"
+      MFA_PASSKEY = "mfa-passkey"
       MFA_SMS = "mfa-sms"
       MFA_EMAIL = "mfa-email"
       MFA_RECOVERY_CODE = "mfa-recovery-code"

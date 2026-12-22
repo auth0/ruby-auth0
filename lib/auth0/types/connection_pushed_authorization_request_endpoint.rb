@@ -3,7 +3,8 @@
 module Auth0
   module Types
     module ConnectionPushedAuthorizationRequestEndpoint
-      # ConnectionPushedAuthorizationRequestEndpoint is an alias for String
+      # ConnectionPushedAuthorizationRequestEndpoint is an alias for
+      # ConnectionOidcMetadataPushedAuthorizationRequestEndpoint
 
       # @option str [String]
       #

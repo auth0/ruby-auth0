@@ -17,6 +17,8 @@ module Auth0
       field :tenant, -> { Auth0::Types::EventStreamCloudEventContextTenant }, optional: false, nullable: false
 
       field :transaction, -> { Auth0::Types::EventStreamCloudEventContextTransaction }, optional: true, nullable: false
+
+      field :origin, -> { Auth0::Types::EventStreamCloudEventContextOrigin }, optional: true, nullable: false
     end
   end
 end

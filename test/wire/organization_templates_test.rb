@@ -80,6 +80,27 @@ class OrganizationTemplatesWireTest < WireMockTestCase
     )
   end
 
+  def test_organization_templates_delete_with_wiremock
+    test_id = "organization_templates.delete.0"
+
+    @client.organization_templates.delete(
+      id: "id",
+      request_options: {
+        additional_headers: {
+          "X-Test-Id" => "organization_templates.delete.0"
+        }
+      }
+    )
+
+    verify_request_count(
+      test_id: test_id,
+      method: "DELETE",
+      url_path: "/organization-templates/id",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
   def test_organization_templates_update_with_wiremock
     test_id = "organization_templates.update.0"
 
